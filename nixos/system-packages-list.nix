@@ -32,7 +32,6 @@ with pkgs;
   git
   openssl
   xdg-utils
-  pinentry-gtk2
   dnsutils
   pciutils
   inetutils

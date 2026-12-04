@@ -24,7 +24,7 @@
   home = {
     username = "nathan";
     homeDirectory = "/home/nathan";
-    stateVersion = "26.05";
+    stateVersion = "26.11";
     sessionVariables = {
       noproxy = "*.github.com,*.ghe.com,ghe.com,*.githubusercontent.com,*.githubcopilot.com";
       NOPROXY = "*.github.com,*.ghe.com,ghe.com,*.githubusercontent.com,*.githubcopilot.com";

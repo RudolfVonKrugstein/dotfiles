@@ -22,7 +22,7 @@
     # On GNOME hosts the desktop's gcr-ssh-agent is the ssh-agent; let it win.
     # Everywhere else (e.g. WSL) gpg-agent provides the ssh-agent.
     enableSshSupport = !config.installBundles.gnome;
-    pinentry.package = pkgs.pinentry-gtk2;
+    # pinentry.package = pkgs.pinentry-gtk2;
 
   };
 }

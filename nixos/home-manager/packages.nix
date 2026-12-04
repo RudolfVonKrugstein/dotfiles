@@ -163,8 +163,6 @@ in
         hunspellDicts.de_DE
         aspell
         aspellDicts.en
-        aspellDicts.en-computers
-        aspellDicts.en-science
         aspellDicts.de
         # nix
         nil
