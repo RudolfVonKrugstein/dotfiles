@@ -85,14 +85,26 @@ if [[ -z $agent_pane ]]; then
                  and (.title as $t | $names | index($t)))][0].id // empty' <<<"$panes")
 fi
 
+tab_of() {
+  jq -r --argjson id "$1" '.[] | select((.is_plugin | not) and .id == $id) | .tab_id' <<<"$panes"
+}
+tab_id=$(tab_of "$ZELLIJ_PANE_ID")
+
 if [[ -n $agent_pane ]]; then
+  # focus-pane-id does not switch tabs by itself
+  agent_tab=$(tab_of "$agent_pane")
+  if [[ -n $agent_tab && $agent_tab != "$tab_id" ]]; then
+    zellij action go-to-tab-by-id "$agent_tab" || true
+  fi
+  if [[ $(jq -r --argjson id "$agent_pane" \
+    '.[] | select((.is_plugin | not) and .id == $id) | .is_floating' <<<"$panes") == true ]]; then
+    zellij action show-floating-panes --tab-id "$agent_tab" || true
+  fi
   # fails harmlessly if the pane is already focused
   zellij action focus-pane-id "terminal_$agent_pane" || true
   exit 0
 fi
 
-tab_id=$(jq -r --argjson me "$ZELLIJ_PANE_ID" \
-  '.[] | select((.is_plugin | not) and .id == $me) | .tab_id' <<<"$panes")
 zellij action show-floating-panes --tab-id "$tab_id" || true
 root=$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || echo "$PWD")
 bin=$(command -v "$start" || echo "$HOME/.local/bin/$start")
