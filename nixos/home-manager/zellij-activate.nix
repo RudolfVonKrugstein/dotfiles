@@ -4,6 +4,9 @@
   pkgs,
   ...
 }:
+let
+  zessionizer = pkgs.pkgsCross.wasi32.callPackage ../packages/zessionizer { };
+in
 {
   home.activation = {
     zellijConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -17,6 +20,7 @@
       $DRY_RUN_CMD ${pkgs.wget}/bin/wget https://github.com/laperlej/zellij-sessionizer/releases/latest/download/zellij-sessionizer.wasm -O ~/.config/zellij/plugins/zellij-sessionizer.wasm
       $DRY_RUN_CMD ${pkgs.wget}/bin/wget https://github.com/strech/zbuffers/releases/latest/download/zbuffers.wasm -O ~/.config/zellij/plugins/zbuffers.wasm
       $DRY_RUN_CMD ${pkgs.wget}/bin/wget https://github.com/mostafaqanbaryan/zellij-switch/releases/latest/download/zellij-switch.wasm -O ~/.config/zellij/plugins/zellij-switch.wasm
+      $DRY_RUN_CMD ln -sf ${zessionizer}/share/zellij/plugins/zessionizer.wasm ~/.config/zellij/plugins/zessionizer.wasm
 
       $DRY_RUN_CMD mkdir -p $HOME/.local/bin
       $DRY_RUN_CMD rm -rf $HOME/.local/bin/z
