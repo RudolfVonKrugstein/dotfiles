@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Focus the session's coding agent pane, or open one as a floating pane.
+#
+#   agent-float            focus any running agent, else start the default one
+#   agent-float <agent>    focus that agent, else start it (e.g. opencode)
+#
+# Agents are searched in all panes of the current session (tiled or floating,
+# started from anywhere). If found, that pane is focused: zellij switches to
+# its tab and shows the floating layer if needed. Otherwise a new floating
+# pane is opened in the git root of the current cwd.
+#
+# Works from a zellij `Run` binding (runs in a short-lived helper pane) and
+# from any process inside a zellij pane, e.g. neovim.
+set -euo pipefail
+
+# agent name (= command to start it) -> regex matching its process cmdline
+declare -A AGENTS=(
+  [claude]='^([^ ]*/)?claude( |$)'
+  [copilot]='^([^ ]*/)?copilot( |$)|^[^ ]*/node [^ ]*/github-copilot-cli/'
+  [opencode]='^([^ ]*/)?\.?opencode(-wrapped)?( |$)'
+  [agy]='^([^ ]*/)?agy( |$)'
+  [codex]='^([^ ]*/)?codex( |$)'
+)
+DEFAULT_AGENT=${AGENT_FLOAT_DEFAULT:-claude}
+
+: "${ZELLIJ_PANE_ID:?not inside zellij}"
+session=${ZELLIJ_SESSION_NAME:?not inside zellij}
+
+if [[ $# -gt 0 ]]; then
+  [[ -n ${AGENTS[$1]:-} ]] || { echo "unknown agent: $1" >&2; exit 1; }
+  wanted=("$1")
+  start=$1
+else
+  wanted=("${!AGENTS[@]}")
+  start=$DEFAULT_AGENT
+fi
+
+pattern=$(for a in "${wanted[@]}"; do printf '%s\n' "${AGENTS[$a]}"; done | paste -sd'|')
+
+# fields of /proc/<pid>/stat after "(comm)", which may contain spaces:
+# [0]=state [1]=ppid [2]=pgrp [3]=session [4]=tty_nr
+stat_fields() {
+  local s
+  s=$(<"/proc/$1/stat") 2>/dev/null || return 1
+  read -r -a fields <<<"${s##*) }"
+}
+
+# true if one of the process' ancestors is an editor (agent in a nvim terminal)
+in_editor() {
+  local pid=$1 comm
+  while stat_fields "$pid" && pid=${fields[1]} && ((pid > 1)); do
+    comm=$(<"/proc/$pid/comm")
+    [[ $comm == nvim || $comm == vim ]] && return 0
+  done
+  return 1
+}
+
+# 1. a running agent process in a pane of this session
+agent_pane=""
+for dir in /proc/[0-9]*; do
+  pid=${dir#/proc/}
+  # cmdline is NUL separated; read it into words without forking
+  mapfile -d '' -t argv <"$dir/cmdline" 2>/dev/null || continue
+  [[ ${#argv[@]} -gt 0 && "${argv[*]}" =~ $pattern ]] || continue
+  # only processes with a terminal (skips daemons like `opencode serve`)
+  stat_fields "$pid" || continue
+  [[ ${fields[4]} != 0 ]] || continue
+  mapfile -d '' -t envv <"$dir/environ" 2>/dev/null || continue
+  [[ $'\n'"$(printf '%s\n' "${envv[@]}")" == *$'\n'"ZELLIJ_SESSION_NAME=$session"$'\n'* ]] || continue
+  id=""
+  for e in "${envv[@]}"; do [[ $e == ZELLIJ_PANE_ID=* ]] && id=${e#ZELLIJ_PANE_ID=}; done
+  [[ -n $id && $id != "$ZELLIJ_PANE_ID" ]] || continue
+  in_editor "$pid" && continue
+  agent_pane=$id
+  break
+done
+
+panes=$(zellij action list-panes --all --json)
+
+# 2. a held agent pane opened by this script whose agent exited (Enter restarts it)
+if [[ -z $agent_pane ]]; then
+  names=$(printf '%s\n' "${wanted[@]}" | jq -R . | jq -sc .)
+  agent_pane=$(jq -r --argjson me "$ZELLIJ_PANE_ID" --argjson names "$names" '
+    [.[] | select((.is_plugin | not) and .id != $me and (.exited or .is_held)
+                 and (.title as $t | $names | index($t)))][0].id // empty' <<<"$panes")
+fi
+
+if [[ -n $agent_pane ]]; then
+  # fails harmlessly if the pane is already focused
+  zellij action focus-pane-id "terminal_$agent_pane" || true
+  exit 0
+fi
+
+tab_id=$(jq -r --argjson me "$ZELLIJ_PANE_ID" \
+  '.[] | select((.is_plugin | not) and .id == $me) | .tab_id' <<<"$panes")
+zellij action show-floating-panes --tab-id "$tab_id" || true
+root=$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || echo "$PWD")
+bin=$(command -v "$start" || echo "$HOME/.local/bin/$start")
+# No --close-on-exit: when the agent exits the pane is held, Enter restarts it.
+zellij action new-pane --floating --name "$start" --cwd "$root" \
+  --x 5% --y 5% --width 90% --height 90% -- "$bin" >/dev/null

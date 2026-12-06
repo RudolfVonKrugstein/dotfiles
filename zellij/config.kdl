@@ -51,7 +51,7 @@ keybinds clear-defaults=true {
             SwitchToMode "normal"
             Run "lazygit" {
                 floating true
-                hold_on_close false
+                close_on_exit true
                 x "2%"
                 y "2%"
                 width "96%"
@@ -195,17 +195,6 @@ keybinds clear-defaults=true {
         bind "Alt k" { MoveFocus "up"; }
         bind "Alt l" { MoveFocusOrTab "right"; }
         bind "Alt Shift p" { ToggleGroupMarking; }
-        bind "Alt r" {
-            SwitchToMode "normal"
-            Run "z" {
-                floating true
-                hold_on_close false
-                x "2%"
-                y "2%"
-                width "96%"
-                height "96%"
-            }
-        }
     }
     shared_except "locked" "move" {
         bind "Alt m" { SwitchToMode "move"; }
@@ -218,6 +207,17 @@ keybinds clear-defaults=true {
     }
     shared_except "locked" "scroll" "search" {
         bind "Alt f" { ToggleFloatingPanes; }
+        // focus the session's coding agent pane (any pane), else open a floating claude
+        bind "Alt a" {
+            Run "/home/nathan/.config/zellij/scripts/agent-float" {
+                floating true
+                close_on_exit true
+                x "40%"
+                y "45%"
+                width "20%"
+                height "10%"
+            }
+        }
         bind "Alt s" { SwitchToMode "scroll"; }
     }
     shared_except "locked" "tab" {
