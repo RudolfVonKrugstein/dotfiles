@@ -129,6 +129,9 @@ in
         git
         git-filter-repo
         jujutsu
+        unstable.worktrunk # `wt` worktree switcher
+        (unstable.callPackage ../packages/zigzag { inherit zellij git openssh; }) # zellij/worktree project manager
+        unstable.lazyworktree # worktree TUI
         unstable.lazygit
         # neovim and tools around that
         (standardDirsOnly unstable.neovim) # rplugin.vim
@@ -166,7 +169,7 @@ in
         aspellDicts.de
         # nix
         nil
-        nixfmt-rfc-style
+        nixfmt
         # build
         cmake
         pkg-config
@@ -388,7 +391,7 @@ in
         aider-chat
         claude-code
         codex
-        gemini-cli
+        unstable.antigravity-cli # `agy`, replaces gemini-cli
         unstable.opencode
         github-copilot-cli
         lsof

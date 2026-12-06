@@ -46,6 +46,9 @@
         eval "$(zoxide init --cmd cd zsh)"
       fi
 
+      # worktrunk (`wt switch` changes directory)
+      eval "$(wt config shell init zsh)"
+
       # init luarocks
       eval "$(luarocks path --bin)"
 
