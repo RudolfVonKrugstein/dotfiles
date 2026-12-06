@@ -1,11 +1,19 @@
-vim.pack.add({ "https://github.com/folke/sidekick.nvim" })
+-- zellij pane support from PR folke/sidekick.nvim#369; switch back to
+-- "https://github.com/folke/sidekick.nvim" once it is merged
+vim.pack.add({
+  {
+    src = "https://github.com/tummetott/sidekick.nvim",
+    version = "feat/zellij-external-panes",
+  },
+})
 require("sidekick").setup({
   nes = { enabled = true },
   -- add any options here
   cli = {
     mux = {
-      backend = "tmux",
+      backend = "zellij",
       enabled = true,
+      create = "split",
     },
   },
 })
@@ -32,13 +40,13 @@ vim.keymap.set("n", "<leader>ad", function()
   require("sidekick.cli").close()
 end, { desc = "Detach a CLI Session" })
 vim.keymap.set({ "x", "n" }, "<leader>at", function()
-  require("sidekick.cli").send({ msg = "{this}" })
+  require("sidekick.cli").send({ msg = "{this}", filter = { cwd = true } })
 end, { desc = "Send This" })
 vim.keymap.set("n", "<leader>af", function()
-  require("sidekick.cli").send({ msg = "{file}" })
+  require("sidekick.cli").send({ msg = "{file}", filter = { cwd = true } })
 end, { desc = "Send File" })
 vim.keymap.set("x", "<leader>av", function()
-  require("sidekick.cli").send({ msg = "{selection}" })
+  require("sidekick.cli").send({ msg = "{selection}", filter = { cwd = true } })
 end, { desc = "Send Visual Selection" })
 vim.keymap.set({ "n", "x" }, "<leader>ap", function()
   require("sidekick.cli").prompt()
