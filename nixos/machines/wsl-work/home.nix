@@ -29,6 +29,8 @@
       noproxy = "*.github.com,*.ghe.com,ghe.com,*.githubusercontent.com,*.githubcopilot.com";
       NOPROXY = "*.github.com,*.ghe.com,ghe.com,*.githubusercontent.com,*.githubcopilot.com";
       NVIM_CONFIG_VARIANT="db";
+      # agent started by zellij/scripts/agent-float (Alt a)
+      AGENT_FLOAT_DEFAULT = "copilot";
     };
   };
 
