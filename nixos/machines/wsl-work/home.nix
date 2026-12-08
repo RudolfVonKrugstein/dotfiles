@@ -63,6 +63,8 @@
     jev = false;
     wsl = true;
     playwright = false;
+    qemu = true;
+    swtpm = true;
   };
 
   nixpkgs.config.allowUnfree = true;

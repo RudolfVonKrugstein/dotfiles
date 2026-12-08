@@ -66,6 +66,9 @@ in
       playwright = lib.mkOption { default = true; };
       ledger = lib.mkOption { default = true; };
       wsl = lib.mkOption { default = false; };
+      qemu = lib.mkOption { default = false; };
+      # software TPM for qemu VMs (only used when qemu is enabled)
+      swtpm = lib.mkOption { default = false; };
     };
   };
 
@@ -450,6 +453,13 @@ in
       ])
       ++ (lib.optionals config.installBundles.wsl [
         win32yank
+      ])
+      ++ (lib.optionals config.installBundles.qemu [
+        # host-architecture only build: provides qemu-system-x86_64
+        qemu_kvm
+      ])
+      ++ (lib.optionals (config.installBundles.qemu && config.installBundles.swtpm) [
+        swtpm
       ]);
   };
 }
