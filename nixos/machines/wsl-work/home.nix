@@ -65,6 +65,7 @@
     playwright = false;
     qemu = true;
     swtpm = true;
+    qemuAt24c = true;
   };
 
   nixpkgs.config.allowUnfree = true;

@@ -69,6 +69,9 @@ in
       qemu = lib.mkOption { default = false; };
       # software TPM for qemu VMs (only used when qemu is enabled)
       swtpm = lib.mkOption { default = false; };
+      # build qemu with the at24c-eeprom I2C device (only used when qemu is
+      # enabled). Not in the binary cache: qemu then compiles locally.
+      qemuAt24c = lib.mkOption { default = false; };
     };
   };
 
@@ -456,7 +459,17 @@ in
       ])
       ++ (lib.optionals config.installBundles.qemu [
         # host-architecture only build: provides qemu-system-x86_64
-        qemu_kvm
+        (
+          if config.installBundles.qemuAt24c then
+            # no x86 board selects the at24c-eeprom device, so turn it on
+            qemu_kvm.overrideAttrs (old: {
+              postPatch = (old.postPatch or "") + ''
+                echo "CONFIG_AT24C=y" >> configs/devices/x86_64-softmmu/default.mak
+              '';
+            })
+          else
+            qemu_kvm
+        )
       ])
       ++ (lib.optionals (config.installBundles.qemu && config.installBundles.swtpm) [
         swtpm
