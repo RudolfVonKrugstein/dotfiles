@@ -55,6 +55,24 @@ in_editor() {
   return 1
 }
 
+# Which zellij hosts this pane? A Linux zellij server is one of our ancestors.
+# A native Windows zellij.exe runs the pane through wsl.exe, so the WSL
+# process tree has no zellij in it. Override with AGENT_FLOAT_ZELLIJ=linux|windows.
+zellij_host() {
+  local pid=$$
+  while stat_fields "$pid" && pid=${fields[1]} && ((pid > 1)); do
+    [[ $(<"/proc/$pid/comm") == zellij ]] && { echo linux; return; }
+  done
+  if [[ -n ${WSL_DISTRO_NAME:-} ]] && command -v zellij.exe >/dev/null; then
+    echo windows
+  else
+    echo linux
+  fi
+}
+host=${AGENT_FLOAT_ZELLIJ:-$(zellij_host)}
+if [[ $host == windows ]]; then zellij_bin=zellij.exe; else zellij_bin=zellij; fi
+zj() { "$zellij_bin" "$@"; }
+
 # 1. a running agent process in a pane of this session
 agent_pane=""
 for dir in /proc/[0-9]*; do
@@ -75,7 +93,7 @@ for dir in /proc/[0-9]*; do
   break
 done
 
-panes=$(zellij action list-panes --all --json)
+panes=$(zj action list-panes --all --json)
 
 # 2. a held agent pane opened by this script whose agent exited (Enter restarts it)
 if [[ -z $agent_pane ]]; then
@@ -94,20 +112,29 @@ if [[ -n $agent_pane ]]; then
   # focus-pane-id does not switch tabs by itself
   agent_tab=$(tab_of "$agent_pane")
   if [[ -n $agent_tab && $agent_tab != "$tab_id" ]]; then
-    zellij action go-to-tab-by-id "$agent_tab" || true
+    zj action go-to-tab-by-id "$agent_tab" || true
   fi
   if [[ $(jq -r --argjson id "$agent_pane" \
     '.[] | select((.is_plugin | not) and .id == $id) | .is_floating' <<<"$panes") == true ]]; then
-    zellij action show-floating-panes --tab-id "$agent_tab" || true
+    zj action show-floating-panes --tab-id "$agent_tab" || true
   fi
   # fails harmlessly if the pane is already focused
-  zellij action focus-pane-id "terminal_$agent_pane" || true
+  zj action focus-pane-id "terminal_$agent_pane" || true
   exit 0
 fi
 
-zellij action show-floating-panes --tab-id "$tab_id" || true
+zj action show-floating-panes --tab-id "$tab_id" || true
 root=$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || echo "$PWD")
 bin=$(command -v "$start" || echo "$HOME/.local/bin/$start")
+if [[ $host == windows ]]; then
+  # zellij.exe starts Windows processes: enter WSL again, in a login shell so
+  # the agent gets the same PATH and environment as an interactive pane.
+  cmd=(wsl.exe -d "$WSL_DISTRO_NAME" --cd "$root" --shell-type login -- "$bin")
+  cwd=()
+else
+  cmd=("$bin")
+  cwd=(--cwd "$root")
+fi
 # No --close-on-exit: when the agent exits the pane is held, Enter restarts it.
-zellij action new-pane --floating --name "$start" --cwd "$root" \
-  --x 5% --y 5% --width 90% --height 90% -- "$bin" >/dev/null
+zj action new-pane --floating --name "$start" "${cwd[@]}" \
+  --x 5% --y 5% --width 90% --height 90% -- "${cmd[@]}" >/dev/null
