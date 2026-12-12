@@ -396,7 +396,7 @@ in
       ])
       ++ (lib.optionals config.installBundles.hetzner [
         hcloud # Hetzner Cloud CLI
-        hcloud-upload-image # upload raw disk images as snapshots
+        (lib.lowPrio hcloud-upload-image) # upload raw disk images as snapshots; lowPrio: its zsh completion collides with hcloud's _hcloud
         lazyhetzner # TUI for Hetzner Cloud
       ])
       ++ (lib.optionals config.installBundles.ai [
