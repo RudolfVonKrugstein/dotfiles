@@ -360,6 +360,7 @@ plugins {
     zessionizer location="file:~/.config/zellij/plugins/zessionizer.wasm" {
         scan_paths "/home/nathan/projects"
         cwd "/home/nathan"
+        scan_depth "8"
         // without this, new sessions get the plugin's built-in single-pane
         // layout, which has no tab bar or status bar
         default_project_layout "~/.config/zellij/my-layout.kdl"
