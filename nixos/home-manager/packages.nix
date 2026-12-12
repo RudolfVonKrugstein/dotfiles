@@ -49,6 +49,7 @@ in
       golang = lib.mkOption { default = true; };
       nim = lib.mkOption { default = true; };
       aws = lib.mkOption { default = true; };
+      hetzner = lib.mkOption { default = false; };
       kube = lib.mkOption { default = true; };
       ocaml = lib.mkOption { default = true; };
       elixir = lib.mkOption { default = true; };
@@ -392,6 +393,11 @@ in
         sops
         s5cmd
         s3cmd
+      ])
+      ++ (lib.optionals config.installBundles.hetzner [
+        hcloud # Hetzner Cloud CLI
+        hcloud-upload-image # upload raw disk images as snapshots
+        lazyhetzner # TUI for Hetzner Cloud
       ])
       ++ (lib.optionals config.installBundles.ai [
         aider-chat

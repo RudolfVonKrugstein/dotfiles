@@ -36,6 +36,7 @@ in
   wsl.defaultUser = "nathan";
 
   home-manager.users.nathan.installBundles.wsl = true;
+  home-manager.users.nathan.installBundles.hetzner = true;
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
