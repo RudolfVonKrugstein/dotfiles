@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Focus the lazygit pane of the current tab, or open lazygit as a floating pane.
+#
+# lazygit is searched in the panes of the current tab only (tiled or floating,
+# started from anywhere, except inside an editor). If found, that pane is
+# focused, showing the floating layer if needed. Otherwise a new floating
+# lazygit pane is opened in the current cwd and closed when lazygit exits.
+#
+# Works from a zellij `Run` binding (runs in a short-lived helper pane) and
+# from any process inside a zellij pane.
+set -euo pipefail
+
+: "${ZELLIJ_PANE_ID:?not inside zellij}"
+session=${ZELLIJ_SESSION_NAME:?not inside zellij}
+
+# fields of /proc/<pid>/stat after "(comm)", which may contain spaces:
+# [0]=state [1]=ppid [2]=pgrp [3]=session [4]=tty_nr
+stat_fields() {
+  local s
+  s=$(<"/proc/$1/stat") 2>/dev/null || return 1
+  read -r -a fields <<<"${s##*) }"
+}
+
+# true if one of the process' ancestors is an editor (lazygit in a nvim terminal)
+in_editor() {
+  local pid=$1 comm
+  while stat_fields "$pid" && pid=${fields[1]} && ((pid > 1)); do
+    comm=$(<"/proc/$pid/comm")
+    [[ $comm == nvim || $comm == vim ]] && return 0
+  done
+  return 1
+}
+
+# Which zellij hosts this pane? See agent-float. Override with
+# LAZYGIT_FLOAT_ZELLIJ=linux|windows.
+zellij_host() {
+  local pid=$$
+  while stat_fields "$pid" && pid=${fields[1]} && ((pid > 1)); do
+    [[ $(<"/proc/$pid/comm") == zellij ]] && { echo linux; return; }
+  done
+  if [[ -n ${WSL_DISTRO_NAME:-} ]] && command -v zellij.exe >/dev/null; then
+    echo windows
+  else
+    echo linux
+  fi
+}
+host=${LAZYGIT_FLOAT_ZELLIJ:-$(zellij_host)}
+if [[ $host == windows ]]; then zellij_bin=zellij.exe; else zellij_bin=zellij; fi
+zj() { "$zellij_bin" "$@"; }
+
+panes=$(zj action list-panes --all --json)
+
+pane_field() { # <pane id> <field>
+  jq -r --argjson id "$1" --arg f "$2" \
+    '.[] | select((.is_plugin | not) and .id == $id) | .[$f]' <<<"$panes"
+}
+tab_id=$(pane_field "$ZELLIJ_PANE_ID" tab_id)
+
+# pane ids of running lazygit processes in this session
+candidates=()
+for dir in /proc/[0-9]*; do
+  [[ $(<"$dir/comm") == lazygit ]] 2>/dev/null || continue
+  pid=${dir#/proc/}
+  mapfile -d '' -t envv <"$dir/environ" 2>/dev/null || continue
+  [[ $'\n'"$(printf '%s\n' "${envv[@]}")" == *$'\n'"ZELLIJ_SESSION_NAME=$session"$'\n'* ]] || continue
+  id=""
+  for e in "${envv[@]}"; do [[ $e == ZELLIJ_PANE_ID=* ]] && id=${e#ZELLIJ_PANE_ID=}; done
+  [[ -n $id && $id != "$ZELLIJ_PANE_ID" ]] || continue
+  in_editor "$pid" && continue
+  candidates+=("$id")
+done
+
+lazygit_pane=""
+for id in "${candidates[@]}"; do
+  if [[ $(pane_field "$id" tab_id) == "$tab_id" && $(pane_field "$id" exited) != true ]]; then
+    lazygit_pane=$id
+    break
+  fi
+done
+
+if [[ -n $lazygit_pane ]]; then
+  if [[ $(pane_field "$lazygit_pane" is_floating) == true ]]; then
+    zj action show-floating-panes --tab-id "$tab_id" || true
+  fi
+  # fails harmlessly if the pane is already focused
+  zj action focus-pane-id "terminal_$lazygit_pane" || true
+  exit 0
+fi
+
+if [[ $host == windows ]]; then
+  # zellij.exe starts Windows processes: enter WSL again, in a login shell so
+  # lazygit gets the same PATH and environment as an interactive pane.
+  cmd=(wsl.exe -d "$WSL_DISTRO_NAME" --cd "$PWD" --shell-type login -- lazygit)
+  cwd=()
+else
+  cmd=(lazygit)
+  cwd=(--cwd "$PWD")
+fi
+zj action new-pane --floating --close-on-exit --name lazygit "${cwd[@]}" \
+  --x 2% --y 2% --width 96% --height 96% -- "${cmd[@]}" >/dev/null

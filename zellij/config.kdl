@@ -47,15 +47,16 @@ keybinds clear-defaults=true {
         bind "[" { BreakPaneLeft; SwitchToMode "normal"; }
         bind "]" { BreakPaneRight; SwitchToMode "normal"; }
         bind "b" { BreakPane; SwitchToMode "normal"; }
+        // focus this tab's lazygit pane, else open a floating lazygit
         bind "g" {
             SwitchToMode "normal"
-            Run "lazygit" {
+            Run "/home/nathan/.config/zellij/scripts/lazygit-float" {
                 floating true
                 close_on_exit true
-                x "2%"
-                y "2%"
-                width "96%"
-                height "96%"
+                x "40%"
+                y "45%"
+                width "20%"
+                height "10%"
             }
         }
         bind "h" { GoToPreviousTab; }
