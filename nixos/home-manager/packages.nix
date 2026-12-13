@@ -106,6 +106,13 @@ in
         CC = "clang";
         CGO_ENABLED = "1";
       })
+      (lib.mkIf (config.installBundles.elixir || config.installBundles.gleam) {
+        # let mix find the nix-provided hex instead of prompting to
+        # install it into ~/.mix (which happens when gleam builds mix deps)
+        MIX_PATH =
+          let hex = pkgs.beam.packages.erlang_28.hex;
+          in "${hex}/lib/erlang/lib/hex-${hex.version}/ebin";
+      })
     ];
 
     home.packages =
@@ -368,6 +375,7 @@ in
         beam.packages.erlang_28.elixir
         beam.packages.erlang_28.erlang
         beam.packages.erlang_28.rebar3
+        beam.packages.erlang_28.hex
       ])
       ++ (lib.optionals (config.installBundles.zig) [
         zig
