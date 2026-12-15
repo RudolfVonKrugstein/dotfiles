@@ -350,6 +350,7 @@ in
         unstable.golangci-lint
         unstable.golangci-lint-langserver
         unstable.delve
+        gremlins # mutation testing
         gotoolsWithoutModernizeAndPlay
       ])
       ++ (lib.optionals config.installBundles.nim [

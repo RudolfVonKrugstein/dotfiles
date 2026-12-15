@@ -8,5 +8,6 @@
     win32yank = pkgs.callPackage ./packages/win32yank {};
     jevr = pkgs.callPackage ./packages/jevr {};
     jevgrep = pkgs.callPackage ./packages/jevgrep {};
+    gremlins = pkgs.callPackage ./packages/gremlins {};
   };
 }
