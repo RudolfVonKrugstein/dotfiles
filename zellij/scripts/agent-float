@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Focus the session's coding agent pane, or open one as a floating pane.
+# Focus the current tab's coding agent pane, or open one as a floating pane.
 #
 #   agent-float            focus any running agent, else start the default one
 #   agent-float <agent>    focus that agent, else start it (e.g. opencode)
 #
-# Agents are searched in all panes of the current session (tiled or floating,
-# started from anywhere). If found, that pane is focused: zellij switches to
-# its tab and shows the floating layer if needed. Otherwise a new floating
-# pane is opened in the git root of the current cwd.
+# Agents are searched in the panes of the current tab only (tiled or floating,
+# started from anywhere, except inside an editor). If found, that pane is
+# focused, showing the floating layer if needed. Otherwise a new floating pane
+# is opened in the git root of the current cwd.
 #
 # Works from a zellij `Run` binding (runs in a short-lived helper pane) and
 # from any process inside a zellij pane, e.g. neovim.
@@ -73,7 +73,15 @@ host=${AGENT_FLOAT_ZELLIJ:-$(zellij_host)}
 if [[ $host == windows ]]; then zellij_bin=zellij.exe; else zellij_bin=zellij; fi
 zj() { "$zellij_bin" "$@"; }
 
-# 1. a running agent process in a pane of this session
+panes=$(zj action list-panes --all --json)
+
+pane_field() { # <pane id> <field>
+  jq -r --argjson id "$1" --arg f "$2" \
+    '.[] | select((.is_plugin | not) and .id == $id) | .[$f]' <<<"$panes"
+}
+tab_id=$(pane_field "$ZELLIJ_PANE_ID" tab_id)
+
+# 1. a running agent process in a pane of this tab
 agent_pane=""
 for dir in /proc/[0-9]*; do
   pid=${dir#/proc/}
@@ -89,34 +97,22 @@ for dir in /proc/[0-9]*; do
   for e in "${envv[@]}"; do [[ $e == ZELLIJ_PANE_ID=* ]] && id=${e#ZELLIJ_PANE_ID=}; done
   [[ -n $id && $id != "$ZELLIJ_PANE_ID" ]] || continue
   in_editor "$pid" && continue
+  [[ $(pane_field "$id" tab_id) == "$tab_id" ]] || continue
   agent_pane=$id
   break
 done
 
-panes=$(zj action list-panes --all --json)
-
-# 2. a held agent pane opened by this script whose agent exited (Enter restarts it)
+# 2. a held agent pane of this tab, opened by this script, whose agent exited (Enter restarts it)
 if [[ -z $agent_pane ]]; then
   names=$(printf '%s\n' "${wanted[@]}" | jq -R . | jq -sc .)
-  agent_pane=$(jq -r --argjson me "$ZELLIJ_PANE_ID" --argjson names "$names" '
-    [.[] | select((.is_plugin | not) and .id != $me and (.exited or .is_held)
+  agent_pane=$(jq -r --argjson me "$ZELLIJ_PANE_ID" --argjson tab "$tab_id" --argjson names "$names" '
+    [.[] | select((.is_plugin | not) and .id != $me and .tab_id == $tab and (.exited or .is_held)
                  and (.title as $t | $names | index($t)))][0].id // empty' <<<"$panes")
 fi
 
-tab_of() {
-  jq -r --argjson id "$1" '.[] | select((.is_plugin | not) and .id == $id) | .tab_id' <<<"$panes"
-}
-tab_id=$(tab_of "$ZELLIJ_PANE_ID")
-
 if [[ -n $agent_pane ]]; then
-  # focus-pane-id does not switch tabs by itself
-  agent_tab=$(tab_of "$agent_pane")
-  if [[ -n $agent_tab && $agent_tab != "$tab_id" ]]; then
-    zj action go-to-tab-by-id "$agent_tab" || true
-  fi
-  if [[ $(jq -r --argjson id "$agent_pane" \
-    '.[] | select((.is_plugin | not) and .id == $id) | .is_floating' <<<"$panes") == true ]]; then
-    zj action show-floating-panes --tab-id "$agent_tab" || true
+  if [[ $(pane_field "$agent_pane" is_floating) == true ]]; then
+    zj action show-floating-panes --tab-id "$tab_id" || true
   fi
   # fails harmlessly if the pane is already focused
   zj action focus-pane-id "terminal_$agent_pane" || true

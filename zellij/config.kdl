@@ -215,7 +215,7 @@ keybinds clear-defaults=true {
     }
     shared_except "locked" "scroll" "search" {
         bind "Alt f" { ToggleFloatingPanes; }
-        // focus the session's coding agent pane (any pane), else open a floating claude
+        // focus this tab's coding agent pane, else open a floating claude
         bind "Alt a" {
             Run "/home/nathan/.config/zellij/scripts/agent-float" {
                 floating true
