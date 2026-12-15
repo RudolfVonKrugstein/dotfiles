@@ -64,6 +64,10 @@
       "rev": "3a807e2df9b8cf65997d49d41842d6229b484eed",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
+    "gleam-lookup.nvim": {
+      "rev": "62e3fea728a3f2094e406bae65232b90c418ef62",
+      "src": "https://github.com/RudolfVonKrugstein/gleam-lookup.nvim"
+    },
     "grug-far.nvim": {
       "rev": "91b7e58b6ffc6ddad5acb7a7c1df21257724449e",
       "src": "https://github.com/MagicDuck/grug-far.nvim"
