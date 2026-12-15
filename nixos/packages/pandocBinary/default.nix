@@ -9,7 +9,7 @@ stdenv.mkDerivation (final: {
   version = "3.14";
   src = fetchurl {
     url = "https://github.com/jgm/pandoc/releases/download/${final.version}/pandoc-${final.version}-linux-amd64.tar.gz";
-    sha256 = "a69abfababda8a56969a254b09f9553a7be89ddec00d4e0fe9fd585d71a67508";
+    sha256 = "c5f4720cdefb3f7bdc5d07202ef579feef0d1370773c873804dd8fdaa8c4f1b8";
   };
 
   nativeBuildInputs = [ makeWrapper ];
