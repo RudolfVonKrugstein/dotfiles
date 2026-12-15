@@ -6,7 +6,7 @@
 }:
 stdenv.mkDerivation (final: {
   pname = "pandocBinary";
-  version = "3.9.0.2";
+  version = "3.14";
   src = fetchurl {
     url = "https://github.com/jgm/pandoc/releases/download/${final.version}/pandoc-${final.version}-linux-amd64.tar.gz";
     sha256 = "a69abfababda8a56969a254b09f9553a7be89ddec00d4e0fe9fd585d71a67508";
