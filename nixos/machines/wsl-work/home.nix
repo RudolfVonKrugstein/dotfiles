@@ -58,7 +58,7 @@
     kube = false;
     ocaml = false;
     elixir = false;
-    gleam = true;
+    gleam = false;
     qmk = false;
     ai = true;
     jev = false;
