@@ -20,6 +20,7 @@
     ../../home-manager/uv-tools-activate.nix
     ../../home-manager/direnv-activate.nix
     ../../home-manager/claude-plugins-activate.nix
+    ../../home-manager/copilot-activate.nix
     ../../home-manager/zsh.nix
   ];
   home = {
