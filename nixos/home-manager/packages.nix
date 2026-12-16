@@ -26,6 +26,13 @@ let
     withFirefox = false;
     withWebkit = false;
   };
+
+  # Stable path to the browser; the original contains the browser revision.
+  playwrightChromium = pkgs.runCommand "playwright-chromium-bin" { } ''
+    mkdir -p $out/bin
+    ln -s ${playwrightBrowsers}/chromium-*/chrome-linux*/chrome $out/bin/chromium
+    test -x $out/bin/chromium
+  '';
   gotoolsWithoutModernizeAndPlay = pkgs.symlinkJoin {
     name = "gotools-without-modernize";
     paths = [ pkgs.unstable.gotools ];
@@ -99,6 +106,9 @@ in
         PLAYWRIGHT_BROWSERS_PATH = "${playwrightBrowsers}";
         # the host-dependency check looks in FHS paths and fails on NixOS
         PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
+        # the Playwright MCP server (claude-plugins-activate.nix) otherwise
+        # looks for Google Chrome in /opt
+        PLAYWRIGHT_MCP_EXECUTABLE_PATH = "${playwrightChromium}/bin/chromium";
       })
       (lib.mkIf config.installBundles.golang {
         # go defaults to gcc, which is not installed; without it cgo is

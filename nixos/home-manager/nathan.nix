@@ -19,6 +19,7 @@
     ./uv-tools-activate.nix
     ./direnv-activate.nix
     ./jev-mcp-activate.nix
+    ./claude-plugins-activate.nix
     ./zsh.nix
   ];
   home = {
