@@ -80,6 +80,8 @@ in
       # build qemu with the at24c-eeprom I2C device (only used when qemu is
       # enabled). Not in the binary cache: qemu then compiles locally.
       qemuAt24c = lib.mkOption { default = false; };
+      # RAUC update client (bundle creation/inspection)
+      rauc = lib.mkOption { default = false; };
     };
   };
 
@@ -498,6 +500,9 @@ in
       ])
       ++ (lib.optionals (config.installBundles.qemu && config.installBundles.swtpm) [
         swtpm
+      ])
+      ++ (lib.optionals config.installBundles.rauc [
+        rauc
       ]);
   };
 }

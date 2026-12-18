@@ -68,6 +68,7 @@
     qemu = true;
     swtpm = true;
     qemuAt24c = true;
+    rauc = true;
   };
 
   nixpkgs.config.allowUnfree = true;
