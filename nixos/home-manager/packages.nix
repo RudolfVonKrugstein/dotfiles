@@ -497,6 +497,8 @@ in
           else
             qemu_kvm
         )
+        # UEFI firmware for VMs: ~/.nix-profile/FV/OVMF_{CODE,VARS}.fd
+        OVMF.fd
       ])
       ++ (lib.optionals (config.installBundles.qemu && config.installBundles.swtpm) [
         swtpm
