@@ -502,6 +502,7 @@ in
       ])
       ++ (lib.optionals (config.installBundles.qemu && config.installBundles.swtpm) [
         swtpm
+        tpm2-tools
       ])
       ++ (lib.optionals config.installBundles.rauc [
         rauc
