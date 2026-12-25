@@ -57,6 +57,18 @@
     '';
   };
 
+  # The disk is small (40 GB): delete generations older than a week, and
+  # hard-link identical files in the store.
+  nix.gc = {
+    automatic = true;
+    dates = "Sun 03:00";
+    options = "--delete-older-than 7d";
+  };
+  nix.optimise = {
+    automatic = true;
+    dates = [ "Sun 05:00" ];
+  };
+
   # IPv4 comes via DHCP. Hetzner does not announce IPv6 addresses; to use IPv6,
   # configure the server's address statically.
   networking.hostName = "coding-server";
