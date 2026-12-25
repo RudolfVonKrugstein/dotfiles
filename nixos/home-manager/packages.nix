@@ -21,8 +21,8 @@ let
 
   # Chromium for Playwright. Not `browsers-chromium`: that one lacks
   # chromium-headless-shell, which headless `launch()` uses by default.
-  # From unstable, so it matches the unstable python playwright package.
-  playwrightBrowsers = pkgs.unstable.playwright-driver.selectBrowsers {
+  # From the same nixpkgs as the python playwright package, so they match.
+  playwrightBrowsers = pkgs.playwright-driver.selectBrowsers {
     withFirefox = false;
     withWebkit = false;
   };
@@ -46,6 +46,7 @@ in
   # optional installs
   options = {
     installBundles = {
+      emacs = lib.mkOption { default = true; };
       quarto = lib.mkOption { default = true; };
       pandoc = lib.mkOption { default = true; };
       asciidoc = lib.mkOption { default = true; };
@@ -183,8 +184,6 @@ in
         # html lsp
         superhtml
         prettier
-        # emacs
-        emacs
         # spelling
         harper
         hunspell
@@ -226,7 +225,7 @@ in
         shellharden
         bash-language-server
         # python
-        (unstable.python3.withPackages (ppkgs: [
+        (python3.withPackages (ppkgs: [
           ppkgs.ansible
           ppkgs.requests
           ppkgs.pip
@@ -280,6 +279,9 @@ in
         # dev tools
         toxiproxy
       ]
+      ++ (lib.optionals config.installBundles.emacs [
+        emacs
+      ])
       ++ (lib.optionals (config.installBundles.quarto) [
         quarto
         svgo
@@ -336,7 +338,7 @@ in
           config.installBundles.pandoc
           || config.installBundles.pandoc
           || config.installBundles.quarto
-          || config.iunstallBundles.asciidoc
+          || config.installBundles.asciidoc
         )
         [
           marksman
