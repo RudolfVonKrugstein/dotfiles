@@ -12,8 +12,7 @@
 #     --description coding-server --image-path result/coding-server.raw.zst
 # (needs HCLOUD_TOKEN; starts a temporary server, which costs a little)
 #
-# Then, on the server, clone the dotfiles (the configs in ~/.config link there):
-#   git clone https://github.com/RudolfVonKrugstein/dotfiles.git ~/dotfiles
+# The first boot clones the dotfiles to ~/dotfiles, see below.
 #
 # Update, on the server:
 #   sudo nixos-rebuild switch --flake ~/dotfiles/nixos/machines/coding-server
@@ -69,6 +68,20 @@
     dates = [ "Sun 05:00" ];
   };
 
+  # /home is a separate Hetzner volume, found by its label. Prepare a new one,
+  # attached to the server, with (this erases it!):
+  #   sudo mkfs.ext4 -L home /dev/disk/by-id/scsi-0HC_Volume_<id>
+  # and reboot. `nofail`: without the volume the server still boots and can be
+  # reached via ssh, only the home-manager setup does not run.
+  fileSystems."/home" = {
+    device = "/dev/disk/by-label/home";
+    fsType = "ext4";
+    options = [
+      "nofail"
+      "x-systemd.device-timeout=30s"
+    ];
+  };
+
   # IPv4 comes via DHCP. Hetzner does not announce IPv6 addresses; to use IPv6,
   # configure the server's address statically.
   networking.hostName = "coding-server";
@@ -99,10 +112,24 @@
   systemd.services.home-manager-nathan = {
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
-    serviceConfig.TimeoutStartSec = lib.mkForce "30m";
+    unitConfig.RequiresMountsFor = [ "/home" ];
+    serviceConfig = {
+      TimeoutStartSec = lib.mkForce "30m";
+      # A new volume is empty: NixOS creates the home directory before /home is
+      # mounted. `+` runs this as root.
+      ExecStartPre = "+${pkgs.coreutils}/bin/install -d -m 0700 -o nathan -g users /home/nathan";
+    };
   };
 
-  home-manager.users.nathan = {
+  home-manager.users.nathan = { lib, ... }: {
+    # The configs in ~/.config link into ~/dotfiles, and the zellij activation
+    # fails without it. https, because a new server has no ssh key for github.
+    home.activation.cloneDotfiles = lib.hm.dag.entryBetween [ "zellijConfig" ] [ "writeBoundary" ] ''
+      if [ ! -e "$HOME/dotfiles" ]; then
+        $DRY_RUN_CMD ${pkgs.git}/bin/git clone https://github.com/RudolfVonKrugstein/dotfiles.git "$HOME/dotfiles"
+      fi
+    '';
+
     installBundles = {
       hetzner = true;
       # no sound card or keyboards to flash on a server
