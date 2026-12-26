@@ -120,6 +120,10 @@ in
         # looks for Google Chrome in /opt
         PLAYWRIGHT_MCP_EXECUTABLE_PATH = "${playwrightChromium}/bin/chromium";
       })
+      (lib.mkIf config.installBundles.ai {
+        # openspec sends anonymous usage stats by default
+        OPENSPEC_TELEMETRY = "0";
+      })
       (lib.mkIf config.installBundles.golang {
         # go defaults to gcc, which is not installed; without it cgo is
         # silently disabled. Use the clang from the base packages instead.
@@ -435,6 +439,7 @@ in
         codex
         unstable.antigravity-cli # `agy`, replaces gemini-cli
         unstable.opencode
+        unstable.openspec # spec-driven development for coding agents
         github-copilot-cli
         lsof
       ])
