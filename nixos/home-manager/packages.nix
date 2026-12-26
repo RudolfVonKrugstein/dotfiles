@@ -104,6 +104,13 @@ in
       ''
     );
 
+    # Tells Claude Code when and how to use jevr. Links to the checkout, so
+    # edits to the skill apply without a rebuild.
+    home.file.".claude/skills/jevr" = lib.mkIf config.installBundles.jev {
+      source = config.lib.file.mkOutOfStoreSymlink
+        "${config.home.homeDirectory}/dotfiles/claude/skills/jevr";
+    };
+
     home.sessionVariables = lib.mkMerge [
       (lib.mkIf config.installBundles.playwright {
         PLAYWRIGHT_BROWSERS_PATH = "${playwrightBrowsers}";
