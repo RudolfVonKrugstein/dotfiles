@@ -135,14 +135,8 @@
       # no sound card or keyboards to flash on a server
       audio = false;
       qmk = false;
-      # keep the image small: no emacs, no document tools ...
+      # keep the image small: no emacs and no rarely used languages
       emacs = false;
-      quarto = false;
-      pandoc = false;
-      asciidoc = false;
-      latex = false;
-      typst = false;
-      # ... and no rarely used languages
       ocaml = false;
       nim = false;
       zig = false;
