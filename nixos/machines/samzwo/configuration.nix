@@ -54,6 +54,8 @@ in
   };
   networking.hostName = "SamZwo"; # Define your hostname.
 
+  # background of "@host" in the prompt (oh-my-posh.yaml)
+  home-manager.users.nathan.home.sessionVariables.PROMPT_HOST_COLOR = "#875f00";
   home-manager.users.nathan.installBundles = {
     gnome = true;
     agenix = true;

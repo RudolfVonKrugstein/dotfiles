@@ -25,6 +25,8 @@
     username = "deck";
     homeDirectory = "/home/deck";
     stateVersion = "25.11";
+    # background of "@host" in the prompt (oh-my-posh.yaml)
+    sessionVariables.PROMPT_HOST_COLOR = "#5f5faf";
   };
 
   installBundles.playwright = false;

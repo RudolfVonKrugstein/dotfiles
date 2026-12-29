@@ -122,6 +122,9 @@
   };
 
   home-manager.users.nathan = { lib, ... }: {
+    # background of "@host" in the prompt (oh-my-posh.yaml)
+    home.sessionVariables.PROMPT_HOST_COLOR = "#870087";
+
     # The configs in ~/.config link into ~/dotfiles, and the zellij activation
     # fails without it. https, because a new server has no ssh key for github.
     home.activation.cloneDotfiles = lib.hm.dag.entryBetween [ "zellijConfig" ] [ "writeBoundary" ] ''

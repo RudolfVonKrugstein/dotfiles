@@ -28,6 +28,8 @@
     homeDirectory = "/home/nathan";
     stateVersion = "26.11";
     sessionVariables = {
+      # background of "@host" in the prompt (oh-my-posh.yaml)
+      PROMPT_HOST_COLOR = "#ec0016";
       noproxy = "*.github.com,*.ghe.com,ghe.com,*.githubusercontent.com,*.githubcopilot.com";
       NOPROXY = "*.github.com,*.ghe.com,ghe.com,*.githubusercontent.com,*.githubcopilot.com";
       NVIM_CONFIG_VARIANT="db";

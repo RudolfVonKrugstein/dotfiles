@@ -24,6 +24,8 @@ in {
   home-manager.config = {
     imports = [ ../home-manager/nathan.nix ];
     installBundles.playwright = false;
+    # background of "@host" in the prompt (oh-my-posh.yaml)
+    home.sessionVariables.PROMPT_HOST_COLOR = "#00706b";
   };
 
   # font

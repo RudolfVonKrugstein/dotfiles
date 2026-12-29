@@ -37,6 +37,8 @@ in
 
   home-manager.users.nathan.installBundles.wsl = true;
   home-manager.users.nathan.installBundles.hetzner = true;
+  # background of "@host" in the prompt (oh-my-posh.yaml)
+  home-manager.users.nathan.home.sessionVariables.PROMPT_HOST_COLOR = "#005f87";
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
