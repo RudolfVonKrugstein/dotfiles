@@ -141,6 +141,17 @@
       nim = false;
       zig = false;
     };
+    # Commits from this server are marked as such, and signed with its ssh key
+    # instead of the gpg key. Create it with `ssh-keygen -t ed25519`, and add it
+    # to github as a signing key.
+    programs.git = {
+      signing = {
+        format = "ssh";
+        key = lib.mkForce "~/.ssh/id_ed25519.pub";
+      };
+      settings.user.name = lib.mkForce "coder";
+    };
+
     # ask for the gpg passphrase in the terminal
     services.gpg-agent.pinentry.package = pkgs.pinentry-curses;
   };
