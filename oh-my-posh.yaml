@@ -15,7 +15,13 @@ blocks:
   segments:
   - properties:
       cache_duration: none
-    template: " {{ if .SSHSession }}\ueba9 {{ end }}{{ .UserName }}@{{ .HostName  }} "
+    # The "@host" part gets its own background per machine: PROMPT_HOST_COLOR, set in
+    # nixos/machines/. If unset, a stable color is picked from the hostname's checksum.
+    template: >-
+      {{- $fallback := list "#5f5faf" "#00706b" "#a0410d" "#a8326e" "#4e6a1e" "#6b4c9a" -}}
+      {{- $color := index $fallback (int (mod (adler32sum (lower .HostName)) (len $fallback))) -}}
+      {{- if .Env.PROMPT_HOST_COLOR }}{{ $color = .Env.PROMPT_HOST_COLOR }}{{ end -}}
+      {{ " " }}{{ if .SSHSession }}{{ "\ueba9" }} {{ end }}{{ .UserName }}<#ffffff,{{ $color }}>@{{ .HostName }} </>
     foreground: "#ffffff"
     background: "#c386f1"
     type: session
