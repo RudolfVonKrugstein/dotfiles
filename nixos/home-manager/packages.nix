@@ -168,7 +168,7 @@ in
         git-filter-repo
         jujutsu
         unstable.worktrunk # `wt` worktree switcher
-        (unstable.callPackage ../packages/zigzag { inherit zellij git openssh; }) # zellij/worktree project manager
+        # (unstable.callPackage ../packages/zigzag { inherit zellij git openssh; }) # zellij/worktree project manager
         unstable.lazyworktree # worktree TUI
         unstable.lazygit
         # neovim and tools around that
