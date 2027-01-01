@@ -135,6 +135,7 @@
 
     installBundles = {
       hetzner = true;
+      pdftools = true;
       # no sound card or keyboards to flash on a server
       audio = false;
       qmk = false;

@@ -74,6 +74,8 @@ in
       vscode = lib.mkOption { default = false; };
       playwright = lib.mkOption { default = true; };
       ledger = lib.mkOption { default = true; };
+      # extra PDF tools, including OCR (over 1 GB). The small ones are always installed.
+      pdftools = lib.mkOption { default = false; };
       wsl = lib.mkOption { default = false; };
       qemu = lib.mkOption { default = false; };
       # software TPM for qemu VMs (only used when qemu is enabled)
@@ -181,6 +183,7 @@ in
         yazi
         superfile
         ripgrep
+        poppler-utils # pdftotext, pdftoppm, pdfinfo; used by agents to read PDFs
         ast-grep
         fd
         marksman
@@ -244,6 +247,11 @@ in
           ppkgs.beautifulsoup4
           ppkgs.openai
           ppkgs.ipython
+          ppkgs.pypdf
+          ppkgs.pdfplumber
+        ]
+        ++ lib.optionals config.installBundles.pdftools [
+          ppkgs.pymupdf
         ]
         # must come from the same nixpkgs as the browsers below (versions must match)
         ++ lib.optionals config.installBundles.playwright [
@@ -494,6 +502,13 @@ in
       ++ (lib.optionals config.installBundles.ledger [
         ledger
         hledger
+      ])
+      ++ (lib.optionals config.installBundles.pdftools [
+        # pymupdf is in the python environment above
+        mupdf # mutool
+        qpdf
+        tesseract
+        ocrmypdf
       ])
       ++ (lib.optionals config.installBundles.wsl [
         win32yank
