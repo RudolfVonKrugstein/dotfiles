@@ -36,6 +36,11 @@
       "rev": "e53ebc7dbb1794c97788c85c7c6100c0403ff586",
       "src": "https://github.com/saghen/blink.lib"
     },
+    "boardgame-simulator": {
+      "rev": "200e04417d71e675609a051c8defd3a273912366",
+      "src": "git@gitlab.com:narwik-games/boardgame-simulator.git",
+      "version": "'main'"
+    },
     "codedocs.nvim": {
       "rev": "fbaf1e63686a86debb6c5caf1934751bb052b478",
       "src": "https://github.com/jeangiraldoo/codedocs.nvim"
